@@ -12,6 +12,9 @@ L'adresse s'affiche après une ou deux minutes. Sur téléphone, « Ajouter à l
 ## Bon à savoir
 
 - La progression reste dans le navigateur. Le carnet donne un code pour la copier sur un autre appareil.
-- Les questions sont dans `data.js`. Pour un QCM, la bonne réponse est toujours la première de la liste.
+- Les questions sont dans `data.js`. Pour un QCM, la bonne réponse est toujours la première de la liste. Changer le texte d'une question remet sa progression à zéro.
+- `theorie.js` : les notions affichées sur les portes et les points de théorie des cartes.
+- `corrige.js` : les erreurs reconnues dans une explication tapée. Dans le doute, rien n'est signalé.
+- Après une modification, augmente le numéro de version dans `sw.js` et dans `app.js` (`VERSION`).
 - Aucune donnée personnelle dans ce dépôt : les dates et la progression passent par le code du carnet.
 - Polices : Lilita One et Nunito (licence SIL OFL). Voix : Piper, modèle `fr_FR-upmc-medium`.

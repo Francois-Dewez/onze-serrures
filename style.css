@@ -28,7 +28,11 @@ nav a[aria-current=page]{color:var(--ink);box-shadow:inset 0 4px 0 var(--key)}na
 .door i{position:absolute;right:8px;top:92px;width:12px;height:12px;border-radius:50%;background:var(--key)}
 .door em{position:absolute;left:10px;right:10px;bottom:12px;font-style:normal;display:flex;gap:4px}.door em u{flex:1;height:10px;border-radius:3px;background:#0005}.door em u.on{background:var(--key)}
 .door.open{background:var(--key);color:#1d1838;box-shadow:0 0 0 4px var(--key)}.door.open i{display:none}.door.open em u{background:#1d1838}
-.door.neuf::after{content:"à voir";position:absolute;left:50%;bottom:32px;transform:translateX(-50%);white-space:nowrap;background:#fff;color:#1d1838;font-size:13px;font-weight:800;border-radius:6px;padding:1px 7px}
+/* Plaque vissée sur la porte : deux notions du chapitre. L'étiquette « à voir » se range au-dessus, à côté de la poignée. */
+.door small{position:absolute;left:5px;right:5px;bottom:28px;height:34px;display:grid;align-content:center;background:#1d1838;color:var(--key);border-radius:4px;font-size:11.5px;line-height:14px;font-weight:800;letter-spacing:-.01em}.door small s{text-decoration:none;white-space:nowrap}
+@media(min-width:620px){.door small{left:12px;right:12px;font-size:13px}}
+.door.neuf::after{content:"à voir";position:absolute;left:5px;top:87px;line-height:18px;white-space:nowrap;background:#fff;color:#1d1838;font-size:13px;font-weight:800;border-radius:6px;padding:1px 7px}
+@media(max-width:345px){.door small{font-size:10px;left:1px;right:1px}.door.neuf::after{font-size:11px;left:1px;padding:0 5px}}
 .thief{align-self:end;height:150px;justify-self:center;display:block}
 .street{height:26px;background:#1d1838}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0}.stats div{background:var(--card);border-radius:14px;padding:12px;text-align:center;font-size:14px;color:var(--mut);font-weight:700}.stats b{display:block;font:400 30px "Lilita One",sans-serif;color:var(--ink)}
@@ -43,6 +47,7 @@ video{width:100%;border-radius:12px;background:#000;display:block;aspect-ratio:1
 .bar{height:12px;background:var(--card);border-radius:6px;overflow:hidden;margin:14px 0}.bar i{display:block;height:100%;background:var(--key);transition:width .3s}
 .meta{display:flex;justify-content:space-between;gap:10px;font-weight:800;color:var(--mut);font-size:15px;padding-top:14px}
 .tag{display:inline-block;background:var(--key);color:#1d1838;border-radius:6px;padding:1px 9px;font-size:14px;font-weight:800;margin-bottom:8px}
+.q,.list b,.opts button{overflow-wrap:anywhere}
 .q{font-size:21px;font-weight:800;line-height:1.3;margin:4px 0 16px}
 .opts{display:grid;gap:10px}.opts button{justify-content:flex-start;text-align:left;font-weight:700;border:2px solid var(--line);background:var(--bg);line-height:1.35}
 .opts .ok,.good{background:var(--okb)!important;border-color:var(--ok)!important}.opts .no,.bad{background:var(--nob)!important;border-color:var(--no)!important}.opts button:disabled{opacity:1}
@@ -57,6 +62,13 @@ label.k{display:flex;gap:12px;align-items:center;min-height:48px;font-weight:700
 .case{background:var(--sky);color:#fff;padding:18px 0}.case p{margin:8px 0 0;font-size:18px}.score{font:400 64px "Lilita One",sans-serif;line-height:1;margin:18px 0 6px}
 .list a,.list>div{display:block;background:var(--card);color:var(--ink);text-decoration:none;border-radius:14px;padding:14px 16px;margin-bottom:10px}.list b{display:block;font:400 20px "Lilita One",sans-serif;margin-bottom:2px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chips button{min-height:44px;padding:8px 14px;font-size:15px;border:2px solid var(--line);background:var(--bg)}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* correction précise : vert = juste, rouge = faux, avec un signe pour ne pas dépendre de la couleur seule */
+.vrai{color:var(--ok)}.faux{color:var(--no)}span.vrai::before,li.vrai::before{content:"✓ ";font-weight:900}span.faux::before,li.faux::before{content:"✗ ";font-weight:900}
+.slot.good::after,.slot.bad::after,.opts .ok::after,.opts .no::after{margin-left:auto;font-weight:900;font-size:20px;flex:none}.slot.good::after,.opts .ok::after{content:"✓";color:var(--ok)}.slot.bad::after,.opts .no::after{content:"✗";color:var(--no)}.slot small{display:block;font-size:14px;color:var(--no)}.slot.good,.slot.bad{color:var(--ink);opacity:1}.duo button:disabled{opacity:1}
+.exp ol,.rep ol{margin:8px 0 0;padding-left:22px}.exp li,.rep li{margin-bottom:6px;overflow-wrap:anywhere}.txt{white-space:pre-line;overflow-wrap:anywhere}mark{background:var(--no);color:var(--bg);border-radius:4px;padding:1px 4px;font-weight:800;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.err{margin:10px 0 0;padding-left:20px;font-weight:800}.dir{font-weight:800}.neutre{color:var(--mut);font-size:16px}.exp .neutre{margin-top:10px}.rep{margin-top:10px;overflow-wrap:anywhere}.rep>strong{display:block;font-size:14px;color:var(--mut)}.rep p{margin:2px 0 0}.rep ul.idees{list-style:none;margin:4px 0 0;padding:0}
+.list .neutre{margin:10px 0 0}.theo{scroll-margin-top:12px}.exp.theo p{margin-top:10px}.list summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer;text-decoration:underline}
+.mt b{font:400 24px/1.2 "Lilita One",sans-serif;display:block}.quit{background:none;color:var(--mut);margin-top:18px;padding-left:0;text-decoration:underline}
 /* labos */
 .lab{background:var(--card);border-radius:18px;padding:16px;margin:16px 0}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:320px;margin:auto}.g4 button{aspect-ratio:1;padding:0;background:var(--bg);border:2px solid var(--line);transition:background .35s}.g4 .hit{background:#cf4d28;color:#fff;border-color:#cf4d28}
 .tog{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:800;cursor:pointer}.cells{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:8px 0 16px}.cells>*{min-height:44px;padding:0;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:16px;background:var(--bg);border:2px solid var(--line)}
