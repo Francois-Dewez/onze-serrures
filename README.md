@@ -13,6 +13,7 @@ L'adresse s'affiche après une ou deux minutes. Sur téléphone, « Ajouter à l
 
 - La progression reste dans le navigateur. Le carnet donne un code pour la copier sur un autre appareil.
 - Les questions sont dans `data.js`. Pour un QCM, la bonne réponse est toujours la première de la liste. Changer le texte d'une question remet sa progression à zéro.
+- `precis.js` : les énoncés rendus plus précis à l'écran, sans changer `data.js` ni la progression.
 - `theorie.js` : les notions affichées sur les portes et les points de théorie des cartes.
 - `corrige.js` : les erreurs reconnues dans une explication tapée. Dans le doute, rien n'est signalé.
 - Après une modification, augmente le numéro de version dans `sw.js` et dans `app.js` (`VERSION`).

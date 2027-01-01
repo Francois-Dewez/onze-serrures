@@ -1,5 +1,5 @@
 {
-const VERSION = 2; // à augmenter avec C dans sw.js
+const VERSION = 3; // à augmenter avec C dans sw.js
 // Données personnelles (dates, missions, erreurs) : jamais dans ce fichier. Elles arrivent par perso.js ou par le code du carnet.
 let EXAM = null, PLAN = {}, MOI = new Set();
 const VID = { aes: ["AES en 4 étapes", "aes"], modes: ["CFB, OFB et GCM", "modes"], hash: ["Hachage et extension de longueur", "hash"], hmac: ["HMAC, mots de passe et SHA-3", "hmac"], dh: ["Diffie-Hellman et SIGMA", "dh"], rsa: ["RSA et certificats", "rsa"], tls: ["La poignée de main TLS", "tls"], "3ds": ["3-D Secure et signature duale", "3ds"], ecc: ["Courbes elliptiques", "ecc"], bb84: ["BB84 et la neige fraîche", "bb84"] };
@@ -14,7 +14,7 @@ const jour = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).
 const num = (s) => { const [a, m, j] = s.split("-").map(Number); return Math.round(Date.UTC(a, m - 1, j) / 864e5); };
 const auj = () => num(jour());
 const hsh = (s) => { let x = 5381; for (const c of s) x = (x * 33 ^ c.codePointAt(0)) >>> 0; return x.toString(36); };
-DATA.forEach((t, i) => { t.c = COUL[i]; t.q.forEach((q) => { q.th = t; q.k = t.id + "-" + hsh(q.t + q.q); }); });
+DATA.forEach((t, i) => { t.c = COUL[i]; t.q.forEach((q) => { q.th = t; q.k = t.id + "-" + hsh(q.t + q.q); q.aff = (PRECIS[t.id] || {})[q.q] || q.q; }); });
 const TH = Object.fromEntries(DATA.map((t) => [t.id, t])), TOUT = DATA.flatMap((t) => t.q), CLE = Object.fromEntries(TOUT.map((q) => [q.k, q]));
 
 // ---------- sauvegarde ----------
@@ -93,13 +93,13 @@ function relire(q, txt) {
 }
 const idees = (q, c) => `<ul class="idees">${q.idees.map((k, i) => `<li class="${c[i] ? "vrai" : "faux"}">${esc(k)}</li>`).join("")}</ul>`;
 // Une ligne de bilan : la question, ta réponse, puis la bonne.
-const ligne = ({ q, rep }) => `<div><b>${esc(q.q)}</b>${rep || ""}<div class="rep"><strong>${q.t === "expl" ? "Une bonne réponse, étape par étape" : "Bonne réponse"}</strong>${bonneRep(q)}</div>${q.e ? `<p class="neutre">${esc(q.e)}</p>` : ""}${q.t === "carte" && THEO[q.q] ? `<details><summary>Pour mieux comprendre</summary>${THEO[q.q].map((x) => `<p>${esc(x)}</p>`).join("")}</details>` : ""}</div>`;
+const ligne = ({ q, rep }) => `<div><span class="tag ch">${esc(q.th.nom)}</span><b>${esc(q.aff)}</b>${rep || ""}<div class="rep"><strong>${q.t === "expl" ? "Une bonne réponse, étape par étape" : "Bonne réponse"}</strong>${bonneRep(q)}</div>${q.e ? `<p class="neutre">${esc(q.e)}</p>` : ""}${q.t === "carte" && THEO[q.q] ? `<details><summary>Pour mieux comprendre</summary>${THEO[q.q].map((x) => `<p>${esc(x)}</p>`).join("")}</details>` : ""}</div>`;
 
 // ---------- une question, tous formats ----------
 // fini(ok, rep, alerte) : rep est ta réponse corrigée, alerte signale une erreur reconnue dans un texte pourtant réussi.
 function poser(z, q, fini) {
  const exp = (ok, t, rep = "", plus = "") => { note(q, ok); const d = document.createElement("div"); d.innerHTML = `<div class="exp ${ok ? "o" : "n"}" role="status"><b>${ok ? mel(["Clic, ça s’ouvre !", "Exact !", "Bien vu !"])[0] : "La serrure résiste"}</b>${plus ? `<p class="dir">${esc(plus)}</p>` : ""}<p>${esc(t)}</p></div><button class="pri full" data-s>Continuer</button>`; z.append(d); const b = $("[data-s]", d); b.onclick = () => fini(ok, rep); b.focus({ preventScroll: true }); d.scrollIntoView({ block: "nearest" }); };
- z.innerHTML = `${MOI.has(q.k) ? '<span class="tag">Tu avais trébuché là-dessus</span>' : ""}<p class="q">${esc(q.q)}</p><div class="z"></div>`; const r = $(".z", z);
+ z.innerHTML = `<span class="tag ch">${esc(q.th.nom)}</span>${MOI.has(q.k) ? '<span class="tag">Tu avais trébuché là-dessus</span>' : ""}<p class="q">${esc(q.aff)}</p><div class="z"></div>`; const r = $(".z", z);
  if (q.t === "qcm") {
   r.className = "opts"; r.innerHTML = mel(q.o.map((x, i) => [x, i])).map(([x, i]) => `<button data-i="${i}">${esc(x)}</button>`).join("");
   r.onclick = (e) => { const b = e.target.closest("button"); if (!b || b.disabled) return; $$("button", r).forEach((x) => { x.disabled = true; if (x.dataset.i === "0") x.classList.add("ok"); }); const ok = b.dataset.i === "0"; if (!ok) b.classList.add("no"); exp(ok, q.e, taRep(`<p>${vf(ok, q.o[+b.dataset.i])}</p>`)); };
@@ -152,7 +152,7 @@ function serieQ(liste, titre, retour, on, c, mn) {
  };
  const suiv = () => {
   if (i >= liste.length || (sec && Date.now() > fin)) return bilan(); const q = liste[i], ou = `${i + 1} sur ${liste.length}`;
-  $("#ti").textContent = (defi ? ou : titre) + (q.th ? " · " + q.th.nom : ""); if (!sec) { $("#ho").textContent = defi ? `${pts} pts` : ou; $("#ba").style.width = 100 * i / liste.length + "%"; }
+  $("#ti").textContent = defi ? ou : titre; if (!sec) { $("#ho").textContent = defi ? `${pts} pts` : ou; $("#ba").style.width = 100 * i / liste.length + "%"; }
   poser($("#zq"), q, (ok, rep, alerte) => { i++; if (ok) { suite++; pts += 10 + Math.min(suite - 1, 5) * 2; } else { suite = 0; rates++; } if (!ok || (alerte && !revoir.has(q.k))) revoir.set(q.k, { q, rep, ok }); scrollTo(0, 0); suiv(); });
  };
  $("#qt").onclick = () => (i ? bilan() : location.hash === "#" + retour ? route() : (location.hash = retour));
@@ -205,16 +205,16 @@ function examen() {
  const go = (l) => {
   const q = []; choisir(l.filter((x) => x.t === "expl"), 99).forEach((x) => { if (q.length < 6 && !q.some((y) => y.th === x.th)) q.push(x); }); choisir(l.filter((x) => x.t === "expl" && !q.includes(x)), 6 - q.length).forEach((x) => q.push(x));
   const rep = q.map(() => ""), cop = [], deb = Date.now(); let i = 0;
-  const ecr = () => { aff(`<div class="w"><div class="meta"><span>Question ${i + 1} sur ${q.length} · ${q[i].th.nom}</span><span id="ho"></span></div><div class="bar"><i style="width:${100 * i / q.length}%"></i></div><p class="q">${esc(q[i].q)}</p><textarea id="rep" style="min-height:240px" aria-label="Ta réponse"></textarea><div class="row">${i ? '<button id="av">Précédente</button>' : ""}<button class="pri" id="ap">${i < q.length - 1 ? "Suivante" : "Rendre ma copie"}</button></div></div>`, "examen"); const a = $("#rep"); a.value = rep[i]; a.oninput = () => (rep[i] = a.value); const ti = () => { const s = Math.floor((Date.now() - deb) / 1000); $("#ho").textContent = `${Math.floor(s / 60)} min`; }; ti(); const h = setInterval(ti, 5000); stop = () => clearInterval(h); if (i) $("#av").onclick = () => { i--; ecr(); }; $("#ap").onclick = () => { i++; i < q.length ? ecr() : cor(0, 0); }; };
+  const ecr = () => { aff(`<div class="w"><div class="meta"><span>Question ${i + 1} sur ${q.length}</span><span id="ho"></span></div><div class="bar"><i style="width:${100 * i / q.length}%"></i></div><span class="tag ch">${esc(q[i].th.nom)}</span><p class="q">${esc(q[i].aff)}</p><textarea id="rep" style="min-height:240px" aria-label="Ta réponse"></textarea><div class="row">${i ? '<button id="av">Précédente</button>' : ""}<button class="pri" id="ap">${i < q.length - 1 ? "Suivante" : "Rendre ma copie"}</button></div></div>`, "examen"); const a = $("#rep"); a.value = rep[i]; a.oninput = () => (rep[i] = a.value); const ti = () => { const s = Math.floor((Date.now() - deb) / 1000); $("#ho").textContent = `${Math.floor(s / 60)} min`; }; ti(); const h = setInterval(ti, 5000); stop = () => clearInterval(h); if (i) $("#av").onclick = () => { i--; ecr(); }; $("#ap").onclick = () => { i++; i < q.length ? ecr() : cor(0, 0); }; };
   const cor = (n, tot) => { if (n === q.length) { const s = Math.round(tot / q.length * 20); S.ex.push([jour(), s]); sauve(); return aff(`<div class="w"><p class="score">${s}/20</p><h2 style="margin-top:0">${s >= 16 ? "Tu es prêt" : s >= 12 ? "Solide, encore un tour de clé" : "On sait maintenant quoi retravailler"}</h2><p>C’est ta propre correction : elle vaut ce que valent tes coches.</p><h3>Ta copie corrigée</h3><div class="list" style="margin-top:12px">${cop.map(ligne).join("")}</div><div class="row"><a class="btn pri" href="#carnet">Voir mes points faibles</a><a class="btn" href="#accueil">Immeuble</a></div></div>`, "examen"); }
-   aff(`<div class="w"><div class="meta"><span>Correction ${n + 1} sur ${q.length}</span></div><p class="q">${esc(q[n].q)}</p><div id="co"></div></div>`, "examen"); corriger($("#co"), q[n], rep[n], (x, h) => { note(q[n], x >= .6); cop.push({ q: q[n], rep: h }); cor(n + 1, tot + x); }); scrollTo(0, 0); };
+   aff(`<div class="w"><div class="meta"><span>Correction ${n + 1} sur ${q.length}</span></div><span class="tag ch">${esc(q[n].th.nom)}</span><p class="q">${esc(q[n].aff)}</p><div id="co"></div></div>`, "examen"); corriger($("#co"), q[n], rep[n], (x, h) => { note(q[n], x >= .6); cop.push({ q: q[n], rep: h }); cor(n + 1, tot + x); }); scrollTo(0, 0); };
   ecr();
  };
  $("#e1").onclick = () => go(vus().length ? vus() : TOUT); $("#e2").onclick = () => go(TOUT);
 }
 function carnet() {
  const f = faibles();
- aff(`<div class="top"><div class="w"><h1>Ton carnet</h1><p>Ce qui coince encore, et les pièges à relire avant d’entrer dans la salle.</p></div></div><div class="w"><h2>Points faibles</h2>${f.length ? `<button class="pri full" id="tr">Retravailler ${Math.min(f.length, 15)} question${f.length > 1 ? "s" : ""}</button><div class="list" style="margin-top:12px">${f.slice(0, 15).map((q) => `<div><b>${esc(q.q)}</b>${q.th.nom} · ratée ${S.b[q.k].e} fois</div>`).join("")}</div>` : `<p>Rien pour l’instant. Les questions ratées arriveront ici.</p>${MOI.size ? '<button class="pri full" id="tr">M’entraîner sur mes premières erreurs</button>' : ""}`}
+ aff(`<div class="top"><div class="w"><h1>Ton carnet</h1><p>Ce qui coince encore, et les pièges à relire avant d’entrer dans la salle.</p></div></div><div class="w"><h2>Points faibles</h2>${f.length ? `<button class="pri full" id="tr">Retravailler ${Math.min(f.length, 15)} question${f.length > 1 ? "s" : ""}</button><div class="list" style="margin-top:12px">${f.slice(0, 15).map((q) => `<div><b>${esc(q.aff)}</b>${q.th.nom} · ratée ${S.b[q.k].e} fois</div>`).join("")}</div>` : `<p>Rien pour l’instant. Les questions ratées arriveront ici.</p>${MOI.size ? '<button class="pri full" id="tr">M’entraîner sur mes premières erreurs</button>' : ""}`}
  <h2>Les 11 pièges</h2><div class="list">${DATA.map((t) => `<a href="#porte-${t.id}"><b>${t.nom}</b>${esc(t.piege)}</a>`).join("")}</div>
  <h2>Ma progression</h2><p>Elle reste dans ce navigateur. Pour la passer sur un autre appareil, copie ce code et colle-le là-bas.</p><textarea id="code" style="min-height:90px" aria-label="Code de progression"></textarea><div class="row"><button id="cp">Copier</button><button id="im">Charger le code collé</button></div><p id="ms" aria-live="polite" style="font-weight:800"></p><button id="rz">Tout effacer</button><p style="color:var(--mut);margin-top:14px">Version ${VERSION} du jeu</p></div>`, "carnet");
  if ($("#tr")) $("#tr").onclick = () => serieQ(f.length ? f.slice(0, 15) : mel(TOUT.filter((q) => MOI.has(q.k))), "Points faibles", "carnet", "carnet");
