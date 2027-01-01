@@ -1,5 +1,5 @@
 {
-const VERSION = 3; // à augmenter avec C dans sw.js
+const VERSION = 4; // à augmenter avec C dans sw.js
 // Données personnelles (dates, missions, erreurs) : jamais dans ce fichier. Elles arrivent par perso.js ou par le code du carnet.
 let EXAM = null, PLAN = {}, MOI = new Set();
 const VID = { aes: ["AES en 4 étapes", "aes"], modes: ["CFB, OFB et GCM", "modes"], hash: ["Hachage et extension de longueur", "hash"], hmac: ["HMAC, mots de passe et SHA-3", "hmac"], dh: ["Diffie-Hellman et SIGMA", "dh"], rsa: ["RSA et certificats", "rsa"], tls: ["La poignée de main TLS", "tls"], "3ds": ["3-D Secure et signature duale", "3ds"], ecc: ["Courbes elliptiques", "ecc"], bb84: ["BB84 et la neige fraîche", "bb84"] };
@@ -41,7 +41,9 @@ function note(q, ok) {
  S.b[q.k] = b; S.j[jour()] = (S.j[jour()] || 0) + 1; sauve();
 }
 const maitre = (t) => t.q.filter((q) => (S.b[q.k] || {}).n >= 1).length / t.q.length;
-const crans = (t) => { const m = maitre(t); return (m >= .3) + (m >= .6) + (m >= .85 && !!S.enq[t.id]); };
+// On compare le pourcentage affiché : 11 sur 13 s'affiche 85 %, donc compte comme 85 %.
+const pct = (t) => Math.round(maitre(t) * 100), resolue = (t) => S.enq[t.id] !== undefined;
+const crans = (t) => { const m = pct(t); return (m >= 30) + (m >= 60) + (m >= 85 && resolue(t)); };
 const faibles = () => TOUT.filter((q) => { const b = S.b[q.k]; return b && b.e && b.n < 2; }).sort((a, b) => S.b[b.k].e - S.b[a.k].e);
 const du = (q) => { const b = S.b[q.k]; return !b ? 1 : b.d <= auj() ? 2 + b.e : 0; };
 const serie = () => { let n = 0, d = new Date(); if (!S.j[jour(d)]) d.setDate(d.getDate() - 1); while (S.j[jour(d)]) { n++; d.setDate(d.getDate() - 1); } return n; };
@@ -62,17 +64,17 @@ function accueil() {
  aff(`<div class="sky"><div class="w"><svg class="moon" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" fill="#ffd84d"/><circle cx="32" cy="34" r="6" fill="#f0c22e"/><circle cx="52" cy="50" r="8" fill="#f0c22e"/><circle cx="50" cy="26" r="4" fill="#f0c22e"/></svg>
  <h1>Onze serrures</h1><p>${j === null ? "" : j > 1 ? `Examen dans ${j} jours.` : j === 1 ? "Examen demain." : j === 0 ? "L’examen, c’est aujourd’hui." : "Écrit passé."} ${ouv ? `${ouv} porte${ouv > 1 ? "s" : ""} ouverte${ouv > 1 ? "s" : ""} sur 11.` : "Onze portes à ouvrir."}</p>
  <div class="jour"><h2>${p ? esc(p[0]) : "Garder la main"}</h2><p>${p ? esc(p[1]) : (EXAM ? "Pas de cyber prévu dans ton planning. " : "") + "Un petit défi suffit pour ne rien oublier."}${!p && avenir && j > 0 ? ` Prochaine séance : ${dit(avenir)}.` : ""}</p><div class="row" style="margin:0">${lien}</div></div>
- <div class="roof"></div><div class="house">${DATA.map((t) => { const n = crans(t); return `<button class="door ${n === 3 ? "open" : ""} ${S.vu.includes(t.id) ? "" : "neuf"}" style="--d:${t.c}" data-go="porte-${t.id}" aria-label="${esc(t.nom)}, chapitre ${t.ch}, ${n} verrou${n > 1 ? "s" : ""} ouvert${n > 1 ? "s" : ""} sur 3. Notions : ${esc(NOTIONS[t.id].join(", "))}"><b>${t.ch}</b><span lang="fr">${t.nom}</span><i></i><small>${NOTIONS[t.id].map((x) => `<s>${esc(x)}</s>`).join("")}</small><em>${[1, 2, 3].map((x) => `<u class="${x <= n ? "on" : ""}"></u>`).join("")}</em></button>`; }).join("")}${VOL}</div></div><div class="street"></div></div>
+ <div class="roof"></div><div class="house">${DATA.map((t) => { const n = crans(t); return `<button class="door ${n === 3 ? "open" : ""} ${S.vu.includes(t.id) ? "" : "neuf"}" style="--d:${t.c}" data-go="porte-${t.id}" aria-label="${esc(t.nom)}, chapitre ${t.ch}, ${n} verrou${n > 1 ? "s" : ""} ouvert${n > 1 ? "s" : ""} sur 3${n === 3 ? ", porte ouverte" : ""}. Notions : ${esc(NOTIONS[t.id].join(", "))}"><b>${t.ch}</b><span lang="fr">${t.nom}</span><i></i><small>${NOTIONS[t.id].map((x) => `<s>${esc(x)}</s>`).join("")}</small><em>${[1, 2, 3].map((x) => `<u class="${x <= n ? "on" : ""}"></u>`).join("")}</em></button>`; }).join("")}${VOL}</div></div><div class="street"></div></div>
  <div class="w"><div class="stats"><div><b>${serie()}</b>jour${serie() > 1 ? "s" : ""} d’affilée</div><div><b>${S.j[jour()] || 0}</b>réponses aujourd’hui</div><div><b>${S.rec}</b>record en défi</div></div>
  ${fi ? `<a class="btn full" href="#carnet">${fi} point${fi > 1 ? "s" : ""} faible${fi > 1 ? "s" : ""} à retravailler</a>` : ""}
- <p style="color:var(--mut);margin-top:16px">Trois verrous par porte : 30 %, puis 60 % des questions réussies, puis 85 % avec l’enquête résolue. Les chapitres 6 et 9 (architectures, mails) n’ont pas encore de porte.</p></div>`, "accueil");
+ <p style="color:var(--mut);margin-top:16px">Trois verrous par porte : 30 %, puis 60 % des questions réussies, puis 85 % avec l’enquête résolue. Au troisième, la porte s’ouvre. Les chapitres 6 et 9 (architectures, mails) n’ont pas encore de porte.</p></div>`, "accueil");
 }
 const vid = (n) => { const v = VID[n]; return v ? `<h2>${v[0]}</h2><video controls playsinline preload="none" poster="videos/${v[1]}.jpg" src="videos/${v[1]}.mp4"></video>` : ""; };
 function porte(t) {
- const n = Math.round(maitre(t) * 100);
+ const n = pct(t);
  aff(`<div class="top"><div class="w"><a href="#accueil">← Immeuble</a><h1>${t.nom}</h1><p>${t.idee}</p></div></div><div class="img"><div class="w"><h2>${t.image[0]}</h2><p>${t.image[1]}</p></div></div>
- <div class="w"><div class="acts"><a class="btn pri" href="#enquete-${t.id}">${S.enq[t.id] ? "Rejouer l’enquête" : "Enquête"}</a><a class="btn pri" href="#entrainement-${t.id}">S’entraîner</a>${t.lab ? `<a class="btn" href="#labo-${t.lab}">Labo</a>` : ""}<a class="btn" href="#cartes-${t.id}">Cartes</a></div>
- <div class="bar" role="img" aria-label="${n} % réussi"><i style="width:${n}%"></i></div><p style="color:var(--mut)">${n} % des questions réussies${S.enq[t.id] ? ` · enquête : ${S.enq[t.id]} sur ${t.enq.et.length} du premier coup` : ""}</p>
+ <div class="w"><div class="acts"><a class="btn pri" href="#enquete-${t.id}">${resolue(t) ? "Rejouer l’enquête" : "Enquête"}</a><a class="btn pri" href="#entrainement-${t.id}">S’entraîner</a>${t.lab ? `<a class="btn" href="#labo-${t.lab}">Labo</a>` : ""}<a class="btn" href="#cartes-${t.id}">Cartes</a></div>
+ <div class="bar" role="img" aria-label="${n} % réussi"><i style="width:${n}%"></i></div><p style="color:var(--mut)">${n} % des questions réussies${resolue(t) ? ` · enquête : ${S.enq[t.id]} sur ${t.enq.et.length} du premier coup` : n >= 85 ? " · résous l’enquête pour ouvrir la porte" : ""}</p>
  ${t.video ? vid(t.video) : ""}${t.video2 ? vid(t.video2) : ""}<h2>L’essentiel</h2><ul class="pts">${t.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><div class="piege"><h3>Le piège</h3><p>${esc(t.piege)}</p></div>
  <label class="tog"><input type="checkbox" id="vu" ${S.vu.includes(t.id) ? "checked" : ""}>J’ai vu ce chapitre (il entre dans l’examen blanc « Chapitres déjà vus »)</label></div>`, "accueil", t.c);
  $("#vu").onchange = (e) => { S.vu = S.vu.filter((i) => i !== t.id); if (e.target.checked) S.vu.push(t.id); sauve(); };
